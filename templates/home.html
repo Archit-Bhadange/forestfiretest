@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FWI Predictor | Home</title>
+    <meta name="description" content="Homepage for Algerian Forest Fire FWI prediction project using Ridge Regression." />
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&f[]=cabinet-grotesk@500,700,800&display=swap" rel="stylesheet">
+    <style>
+        :root, [data-theme="light"] {
+            --text-xs: clamp(0.75rem, 0.72rem + 0.18vw, 0.875rem);
+            --text-sm: clamp(0.875rem, 0.82rem + 0.28vw, 1rem);
+            --text-base: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+            --text-lg: clamp(1.125rem, 1rem + 0.7vw, 1.45rem);
+            --text-xl: clamp(1.5rem, 1.2rem + 1.4vw, 2.3rem);
+            --text-2xl: clamp(2.2rem, 1.2rem + 3vw, 4.8rem);
+            --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem; --space-20: 5rem; --space-24: 6rem;
+            --radius-sm: 0.5rem; --radius-md: 0.85rem; --radius-lg: 1.2rem; --radius-xl: 1.6rem; --radius-full: 999px;
+            --color-bg: #f7f6f2; --color-surface: #fcfbf8; --color-surface-2: #f2efe9; --color-border: #d8d1c8; --color-divider: #e1dbd2; --color-text: #201c17; --color-text-muted: #6f6a63; --color-text-faint: #9e988f; --color-primary: #01696f; --color-primary-hover: #0c4e54; --color-primary-soft: #d7e8e5; --color-orange: #da7101; --color-orange-soft: #f6e4d0; --color-success: #437a22; --color-success-soft: #dce8d3;
+            --shadow-sm: 0 2px 10px rgba(17, 17, 17, 0.05); --shadow-md: 0 12px 30px rgba(17, 17, 17, 0.08); --shadow-lg: 0 22px 55px rgba(17, 17, 17, 0.12);
+            --font-body: 'Satoshi', sans-serif; --font-display: 'Cabinet Grotesk', sans-serif; --transition-fast: 180ms cubic-bezier(0.16, 1, 0.3, 1); --transition-slow: 650ms cubic-bezier(0.16, 1, 0.3, 1); --content-width: 1180px;
+        }
+        [data-theme="dark"] { --color-bg: #171614; --color-surface: #1d1b19; --color-surface-2: #262320; --color-border: #39352f; --color-divider: #2f2c28; --color-text: #ebe4db; --color-text-muted: #b1a89d; --color-text-faint: #80796f; --color-primary: #59a4ae; --color-primary-hover: #7abdc5; --color-primary-soft: #233537; --color-orange: #ffad54; --color-orange-soft: #3a2b1a; --color-success: #7aad5e; --color-success-soft: #263523; --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.22); --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.28); --shadow-lg: 0 22px 55px rgba(0, 0, 0, 0.38); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { min-height: 100vh; font-family: var(--font-body); font-size: var(--text-base); line-height: 1.6; color: var(--color-text); background: radial-gradient(circle at 10% 10%, rgba(1,105,111,0.08), transparent 30%), radial-gradient(circle at 90% 80%, rgba(218,113,1,0.08), transparent 25%), linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 94%, white 6%), var(--color-bg)); overflow-x: hidden; position: relative; isolation: isolate; }
+        img, svg { display: block; max-width: 100%; height: auto; }
+        a { color: inherit; text-decoration: none; }
+        button, a { transition: transform var(--transition-fast), color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast); }
+        button { border: none; background: none; font: inherit; cursor: pointer; }
+        :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+        .bg-animation { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+        .bg-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.38; animation: drift 16s ease-in-out infinite alternate; }
+        .blob-1 { width: 320px; height: 320px; top: 6%; left: -4%; background: color-mix(in srgb, var(--color-primary) 32%, transparent); animation-duration: 18s; }
+        .blob-2 { width: 360px; height: 360px; right: -6%; top: 25%; background: color-mix(in srgb, var(--color-orange) 28%, transparent); animation-duration: 20s; }
+        .blob-3 { width: 280px; height: 280px; left: 32%; bottom: -8%; background: color-mix(in srgb, var(--color-success) 24%, transparent); animation-duration: 22s; }
+        .bg-grid { position: absolute; inset: 0; background-image: linear-gradient(color-mix(in srgb, var(--color-border) 24%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-border) 24%, transparent) 1px, transparent 1px); background-size: 42px 42px; mask-image: radial-gradient(circle at center, black 35%, transparent 85%); opacity: 0.32; }
+        .container { width: min(calc(100% - 2rem), var(--content-width)); margin-inline: auto; }
+        .skip-link { position: absolute; top: -3rem; left: 1rem; background: var(--color-primary); color: #fff; padding: 0.75rem 1rem; border-radius: var(--radius-sm); z-index: 999; }
+        .skip-link:focus { top: 1rem; }
+        .site-header { position: sticky; top: 0; z-index: 100; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--color-bg) 84%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent); }
+        .nav { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+        .brand { display: inline-flex; align-items: center; gap: var(--space-3); }
+        .brand-mark { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; color: white; background: linear-gradient(135deg, var(--color-primary), var(--color-orange)); box-shadow: var(--shadow-md); animation: softPulse 4.5s ease-in-out infinite; }
+        .brand-copy strong { display: block; font-family: var(--font-display); font-size: 1rem; line-height: 1; }
+        .brand-copy span { display: block; margin-top: 0.18rem; font-size: var(--text-xs); color: var(--color-text-muted); }
+        .nav-links { display: flex; align-items: center; gap: var(--space-5); }
+        .nav-links a { font-size: var(--text-sm); color: var(--color-text-muted); position: relative; }
+        .nav-links a::after { content: ""; position: absolute; left: 0; bottom: -0.25rem; width: 100%; height: 2px; background: var(--color-primary); transform: scaleX(0); transform-origin: left; transition: transform var(--transition-fast); }
+        .nav-links a:hover { color: var(--color-text); }
+        .nav-links a:hover::after { transform: scaleX(1); }
+        .theme-toggle { min-width: 44px; min-height: 44px; border-radius: 50%; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--color-border) 90%, transparent); background: var(--color-surface); box-shadow: var(--shadow-sm); }
+        .theme-toggle:hover { transform: translateY(-1px); }
+        .hero { position: relative; padding: clamp(4rem, 8vw, 7rem) 0 clamp(3rem, 7vw, 5rem); }
+        .hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: var(--space-10); align-items: center; }
+        .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.95rem; border-radius: var(--radius-full); background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--text-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: var(--space-5); }
+        .hero-title { font-family: var(--font-display); font-size: var(--text-2xl); line-height: 0.95; letter-spacing: -0.04em; max-width: 10ch; }
+        .hero-title .accent { color: var(--color-orange); }
+        .hero-copy { margin-top: var(--space-5); max-width: 62ch; color: var(--color-text-muted); }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+        .btn { min-height: 48px; padding: 0.9rem 1.2rem; border-radius: var(--radius-full); display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: var(--text-sm); font-weight: 700; }
+        .btn-primary { background: var(--color-primary); color: white; box-shadow: var(--shadow-md); }
+        .btn-primary:hover { background: var(--color-primary-hover); transform: translateY(-2px); }
+        .btn-secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid color-mix(in srgb, var(--color-border) 88%, transparent); }
+        .btn-secondary:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+        .hero-panel { position: relative; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 96%, white 4%), var(--color-surface)); border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent); border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--shadow-lg); }
+        .hero-panel::before, .hero-panel::after { content: ""; position: absolute; border-radius: 50%; filter: blur(14px); opacity: 0.55; pointer-events: none; }
+        .hero-panel::before { width: 170px; height: 170px; top: -50px; right: -30px; background: color-mix(in srgb, var(--color-primary) 22%, transparent); animation: floatBlob 8s ease-in-out infinite; }
+        .hero-panel::after { width: 130px; height: 130px; left: -20px; bottom: -30px; background: color-mix(in srgb, var(--color-orange) 22%, transparent); animation: floatBlob 9s ease-in-out infinite reverse; }
+        .panel-stack { position: relative; z-index: 1; display: grid; gap: var(--space-4); }
+        .panel-box { background: color-mix(in srgb, var(--color-surface-2) 82%, transparent); border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent); border-radius: var(--radius-lg); padding: var(--space-4); }
+        .panel-box.floating { animation: floatingCard 5s ease-in-out infinite; }
+        .panel-label { font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; margin-bottom: var(--space-3); }
+        .panel-value { font-family: var(--font-display); font-size: clamp(2rem, 1.4rem + 2vw, 3.2rem); line-height: 1; color: var(--color-primary); }
+        .panel-copy { margin-top: 0.7rem; color: var(--color-text-muted); font-size: var(--text-sm); }
+        .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+        .mini-card { background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent); border-radius: var(--radius-md); padding: var(--space-4); text-align: left; }
+        .mini-card strong { display: block; font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.1; }
+        .mini-card span { font-size: var(--text-xs); color: var(--color-text-muted); }
+        .hero-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+        .tag { padding: 0.5rem 0.8rem; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 700; background: var(--color-primary-soft); color: var(--color-primary); }
+        section { padding: clamp(3rem, 6vw, 5rem) 0; }
+        .section-head { margin-bottom: var(--space-8); }
+        .section-head h2 { font-family: var(--font-display); font-size: var(--text-xl); letter-spacing: -0.03em; }
+        .section-head p { margin-top: var(--space-3); max-width: 66ch; color: var(--color-text-muted); }
+        .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+        .card { background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-border) 86%, transparent); border-radius: var(--radius-lg); padding: var(--space-5); box-shadow: var(--shadow-sm); transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast); }
+        .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-border)); }
+        .card-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--color-primary-soft); color: var(--color-primary); margin-bottom: var(--space-4); font-size: 1.25rem; }
+        .card h3 { font-size: var(--text-lg); margin-bottom: 0.4rem; }
+        .card p { color: var(--color-text-muted); font-size: var(--text-sm); }
+        .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+        .feature-box { background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-border) 86%, transparent); border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--shadow-sm); }
+        .feature-box ul { list-style: none; display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+        .feature-box li { display: flex; gap: 0.8rem; align-items: flex-start; color: var(--color-text-muted); }
+        .dot { width: 10px; height: 10px; margin-top: 0.48rem; border-radius: 50%; background: var(--color-orange); flex-shrink: 0; }
+        .workflow { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+        .step { position: relative; background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-border) 86%, transparent); border-radius: var(--radius-lg); padding: var(--space-5); box-shadow: var(--shadow-sm); }
+        .step-number { width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--color-orange-soft); color: var(--color-orange); font-weight: 800; margin-bottom: var(--space-3); }
+        .step p { color: var(--color-text-muted); font-size: var(--text-sm); }
+        .cta-box { position: relative; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)), var(--color-surface)); border: 1px solid color-mix(in srgb, var(--color-border) 86%, transparent); border-radius: var(--radius-xl); padding: var(--space-8); display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); box-shadow: var(--shadow-md); }
+        .cta-box::before { content: ""; position: absolute; inset: auto -10% -70% auto; width: 240px; height: 240px; border-radius: 50%; background: color-mix(in srgb, var(--color-primary) 14%, transparent); filter: blur(20px); animation: floatBlob 10s ease-in-out infinite; }
+        .cta-content { position: relative; z-index: 1; }
+        .cta-content p { margin-top: 0.5rem; color: var(--color-text-muted); max-width: 54ch; }
+        .reveal { opacity: 0; transform: translateY(18px); transition: opacity var(--transition-slow), transform var(--transition-slow); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 70ms; } .delay-2 { transition-delay: 150ms; } .delay-3 { transition-delay: 230ms; } .delay-4 { transition-delay: 310ms; }
+        @keyframes drift { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(30px,-20px,0) scale(1.08); } }
+        @keyframes floatBlob { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-8px,10px,0) scale(1.04); } }
+        @keyframes floatingCard { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-6px,0); } }
+        @keyframes softPulse { 0%,100% { transform: scale(1); box-shadow: 0 10px 24px rgba(1,105,111,0.22); } 50% { transform: scale(1.03); box-shadow: 0 14px 30px rgba(218,113,1,0.28); } }
+        @media (max-width: 1080px) { .hero-grid, .split, .cards-3, .workflow, .cta-box { grid-template-columns: 1fr; } }
+        @media (max-width: 760px) { .nav { min-height: auto; padding: 0.9rem 0; flex-wrap: wrap; } .nav-links { width: 100%; justify-content: space-between; gap: 0.85rem; overflow-x: auto; padding-bottom: 0.2rem; } .hero-title { max-width: 100%; } .mini-grid, .cards-3, .workflow { grid-template-columns: 1fr; } .container { width: min(calc(100% - 1.2rem), var(--content-width)); } }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } .reveal { opacity: 1 !important; transform: none !important; } }
+    </style>
+</head>
+<body>
+    <div class="bg-animation" aria-hidden="true">
+        <span class="bg-blob blob-1"></span>
+        <span class="bg-blob blob-2"></span>
+        <span class="bg-blob blob-3"></span>
+        <span class="bg-grid"></span>
+    </div>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <header class="site-header">
+        <div class="container nav">
+            <a href="{{ url_for('home') }}" class="brand" aria-label="FWI Predictor home">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2C8 7 6 9.5 6 13a6 6 0 1 0 12 0c0-3.5-2-6-6-11Z" fill="currentColor"/>
+                        <path d="M12 8c-1.7 2.1-2.5 3.4-2.5 4.9a2.5 2.5 0 1 0 5 0C14.5 11.4 13.7 10.1 12 8Z" fill="white" opacity="0.9"/>
+                    </svg>
+                </div>
+                <div class="brand-copy">
+                    <strong>FWI Predictor</strong>
+                    <span>Algerian Forest Fire ML Project</span>
+                </div>
+            </a>
+            <nav class="nav-links" aria-label="Primary navigation">
+                <a href="#overview">Overview</a>
+                <a href="#inputs">Inputs</a>
+                <a href="#workflow">Workflow</a>
+                <a href="{{ url_for('predict_page') }}">Predict</a>
+                <button class="theme-toggle" data-theme-toggle aria-label="Switch theme"><span id="theme-icon">🌙</span></button>
+            </nav>
+        </div>
+    </header>
+    <main id="main-content">
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="reveal visible">
+                    <div class="eyebrow">Ridge Regression Project</div>
+                    <h1 class="hero-title">Forecast <span class="accent">FWI</span> using weather and fire-index signals</h1>
+                    <p class="hero-copy">This project uses the Algerian forest fire dataset to estimate Fire Weather Index from environmental measurements and coded fire indicators. The homepage introduces the model, explains the inputs, and guides users toward the prediction interface.</p>
+                    <div class="hero-actions">
+                        <a href="{{ url_for('predict_page') }}" class="btn btn-primary">Open Prediction Page</a>
+                        <a href="#overview" class="btn btn-secondary">Explore Project</a>
+                    </div>
+                </div>
+                <aside class="hero-panel reveal delay-1">
+                    <div class="panel-stack">
+                        <div class="panel-box floating">
+                            <div class="panel-label">Target Output</div>
+                            <div class="panel-value">FWI</div>
+                            <p class="panel-copy">Fire Weather Index is the numerical value predicted by the machine learning pipeline.</p>
+                        </div>
+                        <div class="mini-grid">
+                            <div class="mini-card"><strong>9</strong><span>Input features</span></div>
+                            <div class="mini-card"><strong>1</strong><span>Target value</span></div>
+                            <div class="mini-card"><strong>Ridge</strong><span>Regression model</span></div>
+                        </div>
+                        <div class="panel-box">
+                            <div class="panel-label">Main Signals</div>
+                            <div class="hero-tags"><span class="tag">Temperature</span><span class="tag">Humidity</span><span class="tag">Wind</span><span class="tag">Rain</span><span class="tag">FFMC</span><span class="tag">DMC</span><span class="tag">ISI</span><span class="tag">Classes</span><span class="tag">Region</span></div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+        <section id="overview"><div class="container"><div class="section-head reveal"><h2>Project overview</h2><p>This homepage is designed as a polished introduction to your machine learning system. It explains what the model predicts, what data it uses, and why the project matters before a user reaches the prediction page.</p></div><div class="cards-3"><article class="card reveal delay-1"><div class="card-icon">🌡️</div><h3>Weather context</h3><p>Climate-related features help the model understand heat, moisture, and atmospheric conditions linked to forest fire severity.</p></article><article class="card reveal delay-2"><div class="card-icon">🔥</div><h3>Fire indicators</h3><p>FFMC, DMC, and ISI bring domain-specific wildfire information that complements basic meteorological variables.</p></article><article class="card reveal delay-3"><div class="card-icon">📈</div><h3>Continuous output</h3><p>Because FWI is numerical, Ridge Regression is a practical model choice for stable and interpretable prediction.</p></article></div></div></section>
+        <section id="inputs"><div class="container split"><div class="feature-box reveal"><div class="section-head" style="margin-bottom:0;"><h2>Input features</h2><p>The homepage reflects the exact attributes used in your project pipeline.</p></div><ul><li><span class="dot"></span><span>Temperature</span></li><li><span class="dot"></span><span>Relative Humidity</span></li><li><span class="dot"></span><span>Wind Speed</span></li><li><span class="dot"></span><span>Rain</span></li><li><span class="dot"></span><span>FFMC</span></li><li><span class="dot"></span><span>DMC</span></li><li><span class="dot"></span><span>ISI</span></li><li><span class="dot"></span><span>Classes</span></li><li><span class="dot"></span><span>Region</span></li></ul></div><div class="feature-box reveal delay-2"><div class="section-head" style="margin-bottom:0;"><h2>Why Ridge Regression</h2><p>The model choice fits a student ML project that needs simplicity, regularization, and deployability.</p></div><ul><li><span class="dot"></span><span>Predicts a continuous target like Fire Weather Index.</span></li><li><span class="dot"></span><span>Reduces overfitting through regularization.</span></li><li><span class="dot"></span><span>Performs well when some features are correlated.</span></li><li><span class="dot"></span><span>Easy to integrate into a Flask-based workflow.</span></li></ul></div></div></section>
+        <section id="workflow"><div class="container"><div class="section-head reveal"><h2>System workflow</h2><p>The homepage also explains how raw values move through the model pipeline before the prediction page shows the final result.</p></div><div class="workflow"><article class="step reveal delay-1"><div class="step-number">01</div><h3>Collect inputs</h3><p>Users provide weather features, fire-related indicators, and context variables such as class and region.</p></article><article class="step reveal delay-2"><div class="step-number">02</div><h3>Prepare data</h3><p>Inputs can be transformed, standardized, or encoded in the backend before inference.</p></article><article class="step reveal delay-3"><div class="step-number">03</div><h3>Run model</h3><p>The trained Ridge Regression model processes the feature vector to estimate FWI.</p></article><article class="step reveal delay-4"><div class="step-number">04</div><h3>Navigate to predictor</h3><p>Users can move to the dedicated prediction page to submit data and view their output.</p></article></div></div></section>
+        <section><div class="container"><div class="cta-box reveal"><div class="cta-content"><h2 style="font-family: var(--font-display); font-size: var(--text-xl);">Ready to test the model?</h2><p>Open the prediction page to enter your dataset features and generate a Fire Weather Index estimate from your trained Ridge Regression model.</p></div><a href="{{ url_for('predict_page') }}" class="btn btn-primary">Go to Predictor</a></div></div></section>
+    </main>
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const toggle = document.querySelector('[data-theme-toggle]');
+            const icon = document.getElementById('theme-icon');
+            let currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            root.setAttribute('data-theme', currentTheme);
+            icon.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+            toggle.addEventListener('click', function () {
+                currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', currentTheme);
+                icon.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+                toggle.setAttribute('aria-label', currentTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+            });
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reduceMotion) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+                }, { threshold: 0.14 });
+                document.querySelectorAll('.reveal').forEach((el) => { if (!el.classList.contains('visible')) observer.observe(el); });
+            } else {
+                document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
+            }
+        })();
+    </script>
+</body>
+</html>
